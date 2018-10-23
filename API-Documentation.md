@@ -3,6 +3,8 @@ FTCLive provides a public API that 3rd party developers can use to create applic
 stored by the FTCLive server. The intent is to provide an officially supported interface for services such
 as ftcscores.com.
 
+This is meant to be a convenience reference for the [PDF version of the API Documentation](https://github.com/FIRST-Tech-Challenge/scorekeeper/files/2508308/FTCLiveApi.pdf). The PDF should be considered the OFFICIAL reference.
+
 ## Guidelines
 Applications may run on any computer that is on the same network as the scoring system. Applications
 that are co-hosted on the scoring computer should not attempt to reach into the scoring system's
