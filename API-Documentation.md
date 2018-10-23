@@ -116,7 +116,7 @@ Errors: None. The packaged team list will always be returned.
 ### `apiv1/teams/<number>/`
 A detailed description of a team for any given team number.
 
-Errors: NO_SUCH_TEAM
+Errors: `NO_SUCH_TEAM`
 
 HTTP Status: 404
 ```
@@ -197,7 +197,7 @@ Errors: None, if no events exist then the output will be an empty list.
 ### `apiv1/events/<event_code>/`
 A detailed description of an event for any given event code.
 
-Errors: NO_SUCH_EVENT
+Errors: `NO_SUCH_EVENT`
 
 HTTP Status: 404
 ```
@@ -252,7 +252,7 @@ HTTP Status: 404
 ### `apiv1/events/<event_code>/teams/`
 A list of teams defined by team numbers participating in any given event.
 
-Errors: NO_SUCH_EVENT
+Errors: `NO_SUCH_EVENT`
 
 HTTP Status: 404
 ```
@@ -283,7 +283,7 @@ HTTP Status: 404
 The match list for a given event. If matchmaker has not been run when this is requested the match list
 will be empty.
 
-Errors: NO_SUCH_EVENT
+Errors: `NO_SUCH_EVENT`
 
 HTTP Status: 404
 ```
@@ -360,7 +360,7 @@ HTTP Status: 404
 Results for a match that has been played. NO_SUCH_MATCH indicates either an invalid match number
 or the match has not been played yet.
 
-Errors: NO_SUCH_EVENT, NO_SUCH_MATCH
+Errors: `NO_SUCH_EVENT`, `NO_SUCH_MATCH`
 
 HTTP Status: 404
 ```
@@ -428,7 +428,7 @@ HTTP Status: 404
 ### `apiv1/events/<event code>/elim/alliances/`
 The elimination alliances.
 
-Errors: NOT_READY, NO_SUCH_EVENT
+Errors: `NOT_READY`, `NO_SUCH_EVENT`
 
 HTTP Status: 404
 ```
@@ -485,7 +485,7 @@ Returns an array of matches that have been played in the given semifinal along w
 played in the matches. <number> should be 1 or 2. The team that sits out any given match is
 represented by a team number of -1.
 
-Errors: NOT_READY, NO_SUCH_EVENT, NO_SUCH_MATCH
+Errors: `NOT_READY`, `NO_SUCH_EVENT`, `NO_SUCH_MATCH`
 
 HTTP Status: 404
 ```
@@ -561,7 +561,7 @@ HTTP Status: 404
 ### `apiv1/events/<event_code>/elim/sf/<number>/<number>/`
 Detailed results for a single match within a semifinal.
 
-Errors: NOT_READY, NO_SUCH_EVENT, NO_SUCH_MATCH
+Errors: `NOT_READY`, `NO_SUCH_EVENT`, `NO_SUCH_MATCH`
 
 HTTP Status: 404
 ```
@@ -630,7 +630,7 @@ HTTP Status: 404
 Returns an array of matches that have been played along with the teams that played in the matches.
 The team that sits out any given match is represented by a team number of -1.
 
-Errors: NOT_READY, NO_SUCH_EVENT
+Errors: `NOT_READY`, `NO_SUCH_EVENT`
 
 HTTP Status: 404
 ```
@@ -706,7 +706,7 @@ HTTP Status: 404
 ### `apiv1/events/<event_code>/elim/finals/<number>/`
 Detailed results for a single match within a final.
 
-Errors: NOT_READY, NO_SUCH_EVENT, NO_SUCH_MATCH
+Errors: `NOT_READY`, `NO_SUCH_EVENT`, `NO_SUCH_MATCH`
 
 HTTP Status: 404
 ```
@@ -776,7 +776,7 @@ HTTP Status: 404
 A list of rankings for the event. Clients should understand that rankings are rather static and schedule
 their polling appropriately.
 
-Errors: NO_SUCH_EVENT
+Errors: `NO_SUCH_EVENT`
 
 HTTP Status: 404
 ```
@@ -839,7 +839,7 @@ HTTP Status: 404
 ### `apiv1/events/<event_code>/awards/`
 List of award winners. The list is not available until all awards have been presented. A client that asks
 for this resource too early will receive a REJECT_REQUEST error.
-Errors: REJECT_REQUEST
+Errors: `REJECT_REQUEST`
 HTTP Status: 403
 ```
 TBD
