@@ -84,6 +84,31 @@ Additionally an HTTP Response error is set as described in the individual resour
 The following lists all resources supported by FTCLive. The resource name is given, followed by a JSON
 schema that describes the object returned.
 
+### `apiv1/version/`
+Returns the version of the scoring system software.
+
+```
+{
+    "$schema": "http://json-schema.org/draft-06/schema#",
+    "$ref": "#/definitions/Version",
+    "definitions": {
+        "Version": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "version": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "version"
+            ],
+            "title": "Version"
+        }
+    }
+}
+```
+
 ### `apiv1/teams/`
 Returns all team numbers that have registered with FIRST as of the last sync to the FIRST registration
 database for this release of FTCLive. This is a very long list. Applications that want this data should
@@ -843,4 +868,128 @@ Errors: `REJECT_REQUEST`
 HTTP Status: 403
 ```
 TBD
+```
+
+### `apiv1/2019/events/<event_code>/matches/<match_num>`
+
+Rover Ruckus game specific data.  Semifinals and finals follow the same model of insertion of game year to return game specific data.
+
+Errors: `NO_SUCH_YEAR`
+HTTP Status: 404
+```
+{
+    "$schema": "http://json-schema.org/draft-06/schema#",
+    "$ref": "#/definitions/Welcome",
+    "definitions": {
+        "RoverRuckus": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "finished": {
+                    "type": "boolean"
+                },
+                "field": {
+                    "type": "integer"
+                },
+                "time": {
+                    "type": "integer"
+                },
+                "redScore": {
+                    "type": "integer"
+                },
+                "blueScore": {
+                    "type": "integer"
+                },
+                "red": {
+                    "type": "object",
+                    "properties": {
+                        "landed" {
+                            "type": "integer"
+                        }
+                        "claimedDepot" {
+                            "type": "integer"
+                        }
+                        "autoParking" {
+                            "type": "integer"
+                        }
+                        "mineralSample" {
+                            "type": "integer"
+                        }
+                        "depotMinerals" {
+                            "type": "integer"
+                        }
+                        "landerSilver" {
+                            "type": "integer"
+                        }
+                        "landerGold" {
+                            "type": "integer"
+                        }
+                        "latchedLander" {
+                            "type": "integer"
+                        }
+                        "endParking" {
+                            "type": "integer"
+                        }
+                        "auto" {
+                            "type": "integer"
+                        }
+                        "teleop" {
+                            "type": "integer"
+                        }
+                        "end" {
+                            "type": "integer"
+                        }
+                        "penalty" {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "blue": {
+                    "type": "object",
+                    "properties": {
+                        "landed" {
+                            "type": "integer"
+                        }
+                        "claimedDepot" {
+                            "type": "integer"
+                        }
+                        "autoParking" {
+                            "type": "integer"
+                        }
+                        "mineralSample" {
+                            "type": "integer"
+                        }
+                        "depotMinerals" {
+                            "type": "integer"
+                        }
+                        "landerSilver" {
+                            "type": "integer"
+                        }
+                        "landerGold" {
+                            "type": "integer"
+                        }
+                        "latchedLander" {
+                            "type": "integer"
+                        }
+                        "endParking" {
+                            "type": "integer"
+                        }
+                        "auto" {
+                            "type": "integer"
+                        }
+                        "teleop" {
+                            "type": "integer"
+                        }
+                        "end" {
+                            "type": "integer"
+                        }
+                        "penalty" {
+                            "type": "integer"
+                        }
+                    }
+                }
+            },
+        }
+    }
+}
 ```
