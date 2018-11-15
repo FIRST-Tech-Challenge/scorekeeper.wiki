@@ -862,9 +862,9 @@ HTTP Status: 404
 }
 ```
 ### `apiv1/events/<event_code>/awards/`
-List of award winners. The list is not available until all awards have been presented. A client that asks
-for this resource too early will receive a REJECT_REQUEST error.
-Errors: `REJECT_REQUEST`
+List of award winners that have been _presented_. The list changes as awards are presented. If no awards have been presented yet, the server will return NOT_READY.  
+
+Errors: `NOT_READY`
 HTTP Status: 403
 ```
 TBD
