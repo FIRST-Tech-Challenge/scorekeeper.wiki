@@ -3,8 +3,6 @@ FTCLive provides a public API that 3rd party developers can use to create applic
 stored by the FTCLive server. The intent is to provide an officially supported interface for services such
 as ftcscores.com.
 
-This is meant to be a convenience reference for the [PDF version of the API Documentation](https://github.com/FIRST-Tech-Challenge/scorekeeper/files/2508308/FTCLiveApi.pdf). The PDF should be considered the OFFICIAL reference.
-
 ## Guidelines
 Applications may run on any computer that is on the same network as the scoring system. Applications
 that are co-hosted on the scoring computer should not attempt to reach into the scoring system's
@@ -308,6 +306,20 @@ HTTP Status: 404
 The match list for a given event. If matchmaker has not been run when this is requested the match list
 will be empty.
 
+#### Match Commit Time (Introduced in v0.7.3)
+
+The time field represents the last update time of the match.
+
+For qualification matches, this time is either the last commit time if the match is in a committed state, or the match maker run time. For elimination matches it is last committed time, and unplayed matches do not show.  The match details show a time of 0 if uncommitted.
+
+#### HTTP Response Headers (Introduced in v0.7.3)
+
+The match list and match details routes return the Last-Modified Header and handle the If-Modified-Since Headers defined by RCF7232.
+
+The last modified time for each match is set to its last publicly visible commit time, or match-maker run time. The time for match lists is the most recent update time of any matches in the list. If a match is edited but not made public, the update time does not reflect. Similarly, a match undergoing a replay will not trigger an update until the replay is committed.
+
+Per RCF2616, these headers must use GMT, with second-precision. Scoring system commits are ms-precision, hence, these headers are rounded down to prevent the missing of an update by polling at the wrong time. If more than 1 second has passed since the commit was made, then it rounds up to help eliminate double-updates.
+
 Errors: `NO_SUCH_EVENT`
 
 HTTP Status: 404
@@ -337,6 +349,15 @@ HTTP Status: 404
       "additionalProperties": false,
       "properties": {
         "matchNumber": {
+          "type": "integer"
+        },
+        "field": {
+          "type": "integer"
+        },
+        "finished": {
+          "type": "boolean"
+        },
+        "time": {
           "type": "integer"
         },
         "red": {
