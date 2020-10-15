@@ -1,7 +1,7 @@
 # FTC Live Scoring System API.
 This documentation can be found with 'Try it out' abilities within the scoring software running on localhost at http://localhost/swagger-docs/api.html. We highly recommend accessing this documentation through the scoring system.
 
-FTC Live Scoring System public API. This API may be used by 3rd party developers to create applications and services using the data stored by the local FTC Live Server.<h3>Guidelines</h3>Applications may run on any computer that is on the same network as the scoring system. Applications that are co-hosted on the scoring computer should not attempt to reach into the scoring system's databases directly. It's assumed that the primary purpose of a 3rd party application is to publish match data to a cloud server. Care should be taken to ensure that the scorekeeping computer is on a secure network. If using live scoring, an isolated 5Ghz network for the scoring server and tablet trackers is preferred. Event participants must not have access to this network even as the computer running the 3rd party application has access to the broader internet. Applications should be sensitive to how often they poll for data. Please remember that third party applications are by their very nature accessories to the critical functions of scoring an event. No 3rd party application should ever be the source of performance issues with FTCLive. To that end, when polling for match results, it's not going to matter if the application gets the results many multiples of seconds after they've been committed to the database. Poll too fast and FTCLive reserves the right to blackball an application by returning HTTP Status 429 for all requests.<h4>Rate Limiting</h4>The scoring system implements rate limiting to safe-guard the primary mission of the scoring system to support the event. Before the system has loaded any match for play, the rate limit is more generous and allows for 1200 requests per 5 minute period, per event. Routes that do not access a specific event are pooled together. Once a match has been loaded for play, the rate drops to 30 requests per 5 minute period per event. This limit is applied across all access from any application, so multiple applications may cause each other to go over the limit. Applications that require faster access or believe that they are being starved by another application may request an API key using the `/api/v1/keyrequest/` route. See the route details for more information.<h3>Rankings</h3>Applications must not generate their own rankings from match data without explicitly labelling them as not event official. The easiest to reach rankings, if not the only rankings available, should only be populated from the rankings resource described below.<h3>API Syntax</h3>The FTCLive API uses a RESTful architecture to define a set of URIs operating over the GET method. POST, PUT, and DELETE are not supported. 3rd party applications may not modify the FTClive database. 3rd party applications should be sensitive to how often they query the server. To keep the API surface as simple as possible a "Nouns are good; verbs are bad" approach is defined. Given that access to the underlying database is read only, GET is implied. For any given resource the resource without parameters returns an array of all elements, the resource with a parameter returns a detailed description of the element. To reduce the total number of resources, all resources that operate over a collection of data are defined as plural even when selecting only one element in a collection. All public api resources paths begin with `/api/`. All paths must have a trailing forward slash. All query responses are json formatted text.
+FTC Live Scoring System public API. This API may be used by 3rd party developers to create applications and services using the data stored by the local FTC Live Server.<h3>Guidelines</h3>Applications may run on any computer that is on the same network as the scoring system. Applications that are co-hosted on the scoring computer should not attempt to reach into the scoring system's databases directly. It's assumed that the primary purpose of a 3rd party application is to publish match data to a cloud server. Care should be taken to ensure that the scorekeeping computer is on a secure network. If using live scoring, an isolated 5Ghz network for the scoring server and tablet trackers is preferred. Event participants must not have access to this network even as the computer running the 3rd party application has access to the broader internet. Applications should be sensitive to how often they poll for data. Please remember that third party applications are by their very nature accessories to the critical functions of scoring an event. No 3rd party application should ever be the source of performance issues with FTCLive. To that end, when polling for match results, it's not going to matter if the application gets the results many multiples of seconds after they've been committed to the database. Poll too fast and FTCLive reserves the right to blackball an application by returning HTTP Status 429 for all requests.<h4>Rate Limiting</h4>The scoring system implements rate limiting to safe-guard the primary mission of the scoring system to support the event. Before the system has loaded any match for play, the rate limit is more generous and allows for 1200 requests per 5 minute period, per event. Routes that do not access a specific event are pooled together. Once a match has been loaded for play, the rate drops to 30 requests per 5 minute period per event. This limit is applied across all access from any application, so multiple applications may cause each other to go over the limit. Applications that require faster access or believe that they are being starved by another application may request an API key using the `/api/v1/keyrequest/` route. See the route details for more information.<h3>Rankings</h3>Applications must not generate their own rankings from match data without explicitly labelling them as not event official. The easiest to reach rankings, if not the only rankings available, should only be populated from the rankings resource described below. Win-Loss-Tie information was added in v1.1.1 and may be inaccurate for Leagues and League Tournaments as it was not stored by prior versions. For results prior to v1.1.1, the system attempts to recreate the data from RP, but if a team was disqualified then the information cannot be recovered. In this case, the match is ommitted from the Win-Loss-Tie counts.<h3>API Syntax</h3>The FTCLive API uses a RESTful architecture to define a set of URIs operating over the GET method. POST, PUT, and DELETE are not supported. 3rd party applications may not modify the FTClive database. 3rd party applications should be sensitive to how often they query the server. To keep the API surface as simple as possible a "Nouns are good; verbs are bad" approach is defined. Given that access to the underlying database is read only, GET is implied. For any given resource the resource without parameters returns an array of all elements, the resource with a parameter returns a detailed description of the element. To reduce the total number of resources, all resources that operate over a collection of data are defined as plural even when selecting only one element in a collection. All public api resources paths begin with `/api/`. All paths must have a trailing forward slash. All query responses are json formatted text.
 
 
 FIRST - [Contact](https://github.com/FIRST-Tech-Challenge/scorekeeper/issues)
@@ -19,7 +19,7 @@ A list of all event codes that this instance of the FTCLive server knows about.
 |200|Success|[ApiV1EventList](#ApiV1EventList)|
 ***
 ### GetEvent
-GET ```/api/v1/events/{code}``` - Gets an event
+GET ```/api/v1/events/{code}/``` - Gets an event
 
 A detailed description of an event for any given event code.
 
@@ -34,7 +34,7 @@ A detailed description of an event for any given event code.
 
 |Code|Description|Definition|
 |----|-----------|----------|
-|200|Success|[ApiV1TeamList](#ApiV1TeamList)|
+|200|Success|[ApiV1Event](#ApiV1Event)|
 |404|No such event|[ApiV1Error](#ApiV1Error)|
 ***
 ### ~~GetAwards (Use v2)~~
@@ -56,6 +56,27 @@ This endpoint is deprecated. Use the apiv2 one instead. This one will not proper
 |200|Success|[ApiV1AwardList](#ApiV1AwardList)|
 |503|Not Ready - no awards presented.|[ApiV1Error](#ApiV1Error)|
 |404|No Such Event|[ApiV1Error](#ApiV1Error)|
+***
+### GetElimsMatches
+GET ```/api/v1/events/{code}/elim/all/``` - Gets All Elims
+
+Returns an array of matches that have been played in eliminations. Does not return all possible matches, only those that have finished. The team that sits out any given match is represented by a team number of -1.
+
+#### Parameters:
+
+|Name|Location|Type|Description|
+|----|--------|----|-----------|
+|code*|path|string|The event code|
+|If-Modified-Since|header|string|GMT time of last hit|
+
+
+#### Responses:
+
+|Code|Description|Definition|
+|----|-----------|----------|
+|200|Success|[ApiV1ElimsMatchList](#ApiV1ElimsMatchList)|
+|404|Event not found|[ApiV1Error](#ApiV1Error)|
+|503|Not Ready|[ApiV1Error](#ApiV1Error)|
 ***
 ### GetAlliances
 GET ```/api/v1/events/{code}/elim/alliances/``` - Gets Alliances
@@ -241,10 +262,10 @@ A list of rankings for the event. Clients should understand that rankings are ra
 |200|Success|[ApiV1RankingList](#ApiV1RankingList)|
 |404|No Such Event|[ApiV1Error](#ApiV1Error)|
 ***
-### GetRankings
-GET ```/api/v1/events/{code}/rankings/combined/``` - Gets Rankings
+### GetRankingsCombined
+GET ```/api/v1/events/{code}/rankings/combined/``` - Gets Rankings Combined
 
-A list of combined league rankings for all leagues present at an event. Clients should understand that rankings are rather static and schedule their polling appropriately.
+A list of combined league rankings for all leagues present at an event. Win-Loss-Tie information for Leagues may be inaccurate as it was not stored until v1.1.1. For results prior to v1.1.1, the system attempts to recreate the data from RP, but if a team was disqualified then the information cannot be recovered. In this case, the match is ommitted from the Win-Loss-Tie counts. Clients should understand that rankings are rather static and schedule their polling appropriately.
 
 #### Parameters:
 
@@ -348,7 +369,7 @@ A detailed description of a team for any given team number.
 |404|Team not found|[ApiV1Error](#ApiV1Error)|
 ***
 ### Version
-GET ```/api/v1/version/``` - Gets the version of the api.
+GET ```/api/v1/version/``` - Gets the version of the scoring system.
 
 Returns the version of the scoring system software.
 
@@ -379,10 +400,30 @@ List of award winners that have been presented. The list changes as awards are <
 |200|Success|[ApiV2AwardList](#ApiV2AwardList)|
 |404|No Such Event|[ApiV1Error](#ApiV1Error)|
 ***
+### GetEventFull
+GET ```/api/v2/events/{code}/full/``` - Gets Full Event Details
+
+This returns a complete snapshot of the event as would be gained by querying all of the separate API routes. This route is intended only to be queried once when a client loads for the purposes of caching the current state. The rate limit on this route and the <code>/api/2020/v1/events/{code}/full/</code> is 4 requests every 30 minutes combined. The point is not for a client to query this route that frequently, but rather to provide some margin of error in case the client must reboot and refresh the cache. This endpoint cannot be hit while a match is in the RANDOMIZED state and will return HTTP <code>503</code> if so. The amount of data returned is very large, about 75kB for a 32 team event.
+
+#### Parameters:
+
+|Name|Location|Type|Description|
+|----|--------|----|-----------|
+|code*|path|string|The event code|
+
+
+#### Responses:
+
+|Code|Description|Definition|
+|----|-----------|----------|
+|200|Success|[ApiV2FullEvent](#ApiV2FullEvent)|
+|404|No Such Event|[ApiV1Error](#ApiV1Error)|
+|503|This request cannot be completed because a match is about to start.|[ApiV1Error](#ApiV1Error)|
+***
 ### MatchEventStream
 GET ```/api/v2/stream/``` - (Websocket Only) Match Event Stream
 
-Connects a websocket to listen for match events. Events come as messages on the socket in near-real-time to when they occur. Each event has a timestamp in millis. Notable events are MATCH_START, MATCH_COMMIT, MATCH_POST, and MATCH_ABORT. The message only contains minimal data about the match involved. ApiV1 HTTP endpoints can be hit to get more details about the match. Note: The Swagger 'Try it out' feature does not support Websockets.
+Connects a websocket to listen for match events. Events come as messages on the socket in near-real-time to when they occur. Each event has a timestamp in millis. Notable events are MATCH_LOAD, MATCH_START, MATCH_COMMIT, MATCH_POST, and MATCH_ABORT. The message only contains minimal data about the match involved. ApiV1 HTTP endpoints can be hit to get more details about the match. Note: The Swagger 'Try it out' feature does not support Websockets.
 
 #### Parameters:
 
@@ -396,69 +437,6 @@ Connects a websocket to listen for match events. Events come as messages on the 
 |Code|Description|Definition|
 |----|-----------|----------|
 |200|Success|[ApiV2Update](#ApiV2Update)|
-***
-## 2020 API
-Skystone specific API
-### GetFinalMatchDetails
-GET ```/api/2020/v1/events/{code}/elim/finals/{match}/``` - Gets the match scoring details for a finals match.
-
-Skystone game specific data. If called on a Finals Division (_0), returns the Inter-Division Finals Match.
-
-#### Parameters:
-
-|Name|Location|Type|Description|
-|----|--------|----|-----------|
-|code*|path|string|The event code|
-|match*|path|integer|The match number|
-
-
-#### Responses:
-
-|Code|Description|Definition|
-|----|-----------|----------|
-|200|Success|[Api2020MatchDetailed](#Api2020MatchDetailed)|
-|404|No such Event/Match|[ApiV1Error](#ApiV1Error)|
-***
-### GetSeminfinalMatchDetails
-GET ```/api/2020/v1/events/{code}/elim/sf/{sf}/{match}/``` - Gets the match scoring details for a semifinal match
-
-Skystone game specific data.
-
-#### Parameters:
-
-|Name|Location|Type|Description|
-|----|--------|----|-----------|
-|code*|path|string|The event code|
-|sf*|path|integer|The semifinal number|
-|match*|path|integer|The match number|
-
-
-#### Responses:
-
-|Code|Description|Definition|
-|----|-----------|----------|
-|200|Success|[Api2020MatchDetailed](#Api2020MatchDetailed)|
-|404|No such Event/Match|[ApiV1Error](#ApiV1Error)|
-***
-### GetMatchDetails
-GET ```/api/2020/v1/events/{code}/matches/{match}/``` - Gets the match scoring details.
-
-Skystone game specific data.
-
-#### Parameters:
-
-|Name|Location|Type|Description|
-|----|--------|----|-----------|
-|code*|path|string|The event code|
-|match*|path|integer|The match number|
-
-
-#### Responses:
-
-|Code|Description|Definition|
-|----|-----------|----------|
-|200|Success|[Api2020MatchDetailed](#Api2020MatchDetailed)|
-|404|No such Event/Match|[ApiV1Error](#ApiV1Error)|
 ***
 ## API Key Management
 null
@@ -518,6 +496,89 @@ This request will return once the scorekeeper has activated the specified key, o
 |----|-----------|----------|
 |200|Success, returns true if the key is active|[ApiV1KeyStatus](#ApiV1KeyStatus)|
 |404|Key not found.|[ApiV1Error](#ApiV1Error)|
+***
+## 2021 API
+Ultimate Goal specific API
+### GetFinalMatchDetails
+GET ```/api/2021/v1/events/{code}/elim/finals/{match}/``` - Gets the match scoring details for a finals match.
+
+Ultimate Goal game specific data. If called on a Finals Division (_0), returns the Inter-Division Finals Match.
+
+#### Parameters:
+
+|Name|Location|Type|Description|
+|----|--------|----|-----------|
+|code*|path|string|The event code|
+|match*|path|integer|The match number|
+
+
+#### Responses:
+
+|Code|Description|Definition|
+|----|-----------|----------|
+|200|Success|[Api2021MatchDetailed](#Api2021MatchDetailed)|
+|404|No such Event/Match|[ApiV1Error](#ApiV1Error)|
+***
+### GetSeminfinalMatchDetails
+GET ```/api/2021/v1/events/{code}/elim/sf/{sf}/{match}/``` - Gets the match scoring details for a semifinal match
+
+Ultimate Goal game specific data.
+
+#### Parameters:
+
+|Name|Location|Type|Description|
+|----|--------|----|-----------|
+|code*|path|string|The event code|
+|sf*|path|integer|The semifinal number|
+|match*|path|integer|The match number|
+
+
+#### Responses:
+
+|Code|Description|Definition|
+|----|-----------|----------|
+|200|Success|[Api2021MatchDetailed](#Api2021MatchDetailed)|
+|404|No such Event/Match|[ApiV1Error](#ApiV1Error)|
+***
+### GetEventFullUltimateGoal
+GET ```/api/2021/v1/events/{code}/full/``` - Gets Full Ultimate Goal Specific Event Details
+
+This returns a complete list of the Ultimate Goal specific scores for an event as would be gained by querying all of the separate API routes. This route is intended only to be queried once when a client loads for the purposes of caching the current state. The rate limit on this route and the <code>/api/v2/events/{code}/full/</code> is 4 requests every 30 minutes combined. The point is not for a client to query this route that frequently, but rather to provide some margin of error in case the client must reboot and refresh the cache. This endpoint cannot be hit while a match is in the RANDOMIZED state and will return HTTP <code>503</code> if so. The amount of data returned is very large, about 165kB for a 32 team event.
+
+#### Parameters:
+
+|Name|Location|Type|Description|
+|----|--------|----|-----------|
+|code*|path|string|The event code|
+
+
+#### Responses:
+
+|Code|Description|Definition|
+|----|-----------|----------|
+|200|Success|[ApiV2FullUltimateGoalEvent](#ApiV2FullUltimateGoalEvent)|
+|404|No Such Event|[ApiV1Error](#ApiV1Error)|
+|503|This request cannot be completed because a match is about to start.|[ApiV1Error](#ApiV1Error)|
+***
+### GetMatchDetails
+GET ```/api/2021/v1/events/{code}/matches/{match}/``` - Gets the match scoring details.
+
+Ultimate Goal game specific data.
+
+#### Parameters:
+
+|Name|Location|Type|Description|
+|----|--------|----|-----------|
+|code*|path|string|The event code|
+|match*|path|integer|The match number|
+
+
+#### Responses:
+
+|Code|Description|Definition|
+|----|-----------|----------|
+|200|Success|[Api2021MatchDetailed](#Api2021MatchDetailed)|
+|404|No such Event/Match|[ApiV1Error](#ApiV1Error)|
 ***
 ## Definitions
 ### ApiV2Award
@@ -588,7 +649,26 @@ This request will return once the scorekeeper has activated the specified key, o
   "teamName": {
     "type": "string"
   },
+  "wins": {
+    "type": "integer"
+  },
   "matchesPlayed": {
+    "type": "integer"
+  },
+  "ties": {
+    "type": "integer"
+  },
+  "tbp2": {
+    "type": "string",
+    "position": 0,
+    "description": "the formatted decimal average TBP2"
+  },
+  "tbp1": {
+    "type": "string",
+    "position": 0,
+    "description": "the formatted decimal average TBP1"
+  },
+  "highestScore": {
     "type": "integer"
   },
   "ranking": {
@@ -602,10 +682,8 @@ This request will return once the scorekeeper has activated the specified key, o
     "position": 0,
     "description": "the formatted decimal average Ranking Points"
   },
-  "tieBreakerPoints": {
-    "type": "string",
-    "position": 0,
-    "description": "the formatted decimal average TieBreaker Points"
+  "losses": {
+    "type": "integer"
   }
 }
 ```
@@ -704,7 +782,9 @@ This request will return once the scorekeeper has activated the specified key, o
         "type": "boolean"
       },
       "time": {
-        "type": "integer"
+        "type": "integer",
+        "position": 0,
+        "description": "If the matchState is COMMITTED then this is the time of the most recent commit. Otherwise, this is the time that the match schedule was created."
       },
       "matchNumber": {
         "type": "integer"
@@ -785,6 +865,45 @@ This request will return once the scorekeeper has activated the specified key, o
   }
 }
 ```
+### ApiV2FullUltimateGoalEvent
+### 
+
+```
+{
+  "elimsMatchList": {
+    "properties": {
+      "matches": {
+        "items": {
+          "genericRef": {
+            "type": "DEFINITION",
+            "ref": "#/definitions/Api2021MatchDetailed",
+            "simpleRef": "Api2021MatchDetailed"
+          },
+          "type": "ref"
+        },
+        "type": "array"
+      }
+    },
+    "type": "object"
+  },
+  "matchList": {
+    "properties": {
+      "matches": {
+        "items": {
+          "genericRef": {
+            "type": "DEFINITION",
+            "ref": "#/definitions/Api2021MatchDetailed",
+            "simpleRef": "Api2021MatchDetailed"
+          },
+          "type": "ref"
+        },
+        "type": "array"
+      }
+    },
+    "type": "object"
+  }
+}
+```
 ### ApiV1KeyStatus
 ### 
 
@@ -811,7 +930,9 @@ This request will return once the scorekeeper has activated the specified key, o
       "NO_SUCH_TEAM",
       "NO_SUCH_YEAR",
       "NO_NAME",
-      "NO_SUCH_KEY"
+      "NO_SUCH_KEY",
+      "NO_SUCH_ROUTE",
+      "UNKNOWN_ERROR"
     ],
     "type": "string"
   }
@@ -895,115 +1016,125 @@ This request will return once the scorekeeper has activated the specified key, o
   }
 }
 ```
-### Api2020MatchDetailed
+### Api2021MatchDetailed
 ### 
 
 ```
 {
   "red": {
     "properties": {
-      "autonomousPoints": {
+      "driverControlledTowerMid": {
         "type": "integer"
       },
-      "firstReturnedIsSkystone": {
-        "type": "boolean"
-      },
-      "driverControlledTransportPoints": {
-        "type": "integer"
-      },
-      "driverControlledPlacedPoints": {
-        "type": "integer"
+      "autoPowerShotLeft": {
+        "type": "boolean",
+        "position": 0,
+        "description": "true if the leftmost (from BEHIND field) power shot target is knocked back. "
       },
       "minorPenalties": {
         "type": "integer"
       },
-      "towerBonusPoints": {
+      "wobbleEnd1": {
+        "_enum": [
+          "NONE",
+          "START_LINE",
+          "DROP_ZONE"
+        ],
+        "type": "string"
+      },
+      "wobbleEnd2": {
+        "_enum": [
+          "NONE",
+          "START_LINE",
+          "DROP_ZONE"
+        ],
+        "type": "string"
+      },
+      "endgamePowerShotPoints": {
         "type": "integer"
       },
-      "autoReturned": {
+      "wobbleRings2": {
         "type": "integer"
       },
-      "driverControlledPlaced": {
-        "type": "integer"
-      },
-      "driverControlledDelivered": {
-        "type": "integer"
-      },
-      "parkingPoints": {
-        "type": "integer"
-      },
-      "foundationRepositioned": {
+      "autoPowerShotCenter": {
         "type": "boolean"
       },
-      "capstonePoints": {
+      "autoTowerLow": {
         "type": "integer"
       },
-      "foundationMoved": {
-        "type": "boolean"
-      },
-      "repositionedPoints": {
+      "driverControlledTowerPoints": {
         "type": "integer"
       },
-      "autoStones": {
-        "properties": {},
-        "type": "object",
+      "driverControlledTowerHigh": {
+        "type": "integer"
+      },
+      "endgamePowerShotRight": {
+        "type": "boolean",
         "position": 0,
-        "description": "Array of the first six stones delivered in autonomous, in order. Each stone is one of: SKYSTONE, STONE, NONE."
+        "description": "true if the rightmost (from BEHIND field) power shot target is knocked back. "
       },
-      "autoPlacedPoints": {
+      "autoTowerMid": {
         "type": "integer"
+      },
+      "autoTowerPoints": {
+        "type": "integer"
+      },
+      "autoPowerShotPoints": {
+        "type": "integer"
+      },
+      "wobbleRingPoints": {
+        "type": "integer"
+      },
+      "wobbleDelivered1": {
+        "type": "boolean"
+      },
+      "wobbleDelivered2": {
+        "type": "boolean"
+      },
+      "endgamePowerShotCenter": {
+        "type": "boolean"
+      },
+      "autoPowerShotRight": {
+        "type": "boolean",
+        "position": 0,
+        "description": "true if the rightmost (from BEHIND field) power shot target is knocked back. "
+      },
+      "autoTowerHigh": {
+        "type": "integer"
+      },
+      "endgamePowerShotLeft": {
+        "type": "boolean",
+        "position": 0,
+        "description": "true if the leftmost (from BEHIND field) power shot target is knocked back. "
       },
       "navigationPoints": {
         "type": "integer"
       },
-      "autoPlaced": {
+      "driverControlledTowerLow": {
         "type": "integer"
       },
-      "robot1": {
-        "properties": {
-          "capstoneLevel": {
-            "type": "integer",
-            "position": 0,
-            "description": "The level of this Robot's capstone. -1 is not-placed."
-          },
-          "parked": {
-            "type": "boolean"
-          },
-          "navigated": {
-            "type": "boolean"
-          }
-        },
-        "type": "object"
-      },
-      "autoTransportPoints": {
+      "wobbleRings1": {
         "type": "integer"
       },
-      "autoDelivered": {
+      "endgameWobblePoints": {
         "type": "integer"
       },
-      "robot2": {
-        "properties": {
-          "capstoneLevel": {
-            "type": "integer",
-            "position": 0,
-            "description": "The level of this Robot's capstone. -1 is not-placed."
-          },
-          "parked": {
-            "type": "boolean"
-          },
-          "navigated": {
-            "type": "boolean"
-          }
-        },
-        "type": "object"
+      "totalPoints": {
+        "type": "integer"
+      },
+      "navigated2": {
+        "type": "boolean"
+      },
+      "autoWobblePoints": {
+        "type": "integer"
       },
       "majorPenalties": {
         "type": "integer",
         "position": 0,
         "description": ""
       },
-      "driverControlledReturned": {
-        "type": "integer"
+      "navigated1": {
+        "type": "boolean"
       }
     },
     "type": "object"
@@ -1016,108 +1147,118 @@ This request will return once the scorekeeper has activated the specified key, o
   },
   "blue": {
     "properties": {
-      "autonomousPoints": {
+      "driverControlledTowerMid": {
         "type": "integer"
       },
-      "firstReturnedIsSkystone": {
-        "type": "boolean"
-      },
-      "driverControlledTransportPoints": {
-        "type": "integer"
-      },
-      "driverControlledPlacedPoints": {
-        "type": "integer"
+      "autoPowerShotLeft": {
+        "type": "boolean",
+        "position": 0,
+        "description": "true if the leftmost (from BEHIND field) power shot target is knocked back. "
       },
       "minorPenalties": {
         "type": "integer"
       },
-      "towerBonusPoints": {
+      "wobbleEnd1": {
+        "_enum": [
+          "NONE",
+          "START_LINE",
+          "DROP_ZONE"
+        ],
+        "type": "string"
+      },
+      "wobbleEnd2": {
+        "_enum": [
+          "NONE",
+          "START_LINE",
+          "DROP_ZONE"
+        ],
+        "type": "string"
+      },
+      "endgamePowerShotPoints": {
         "type": "integer"
       },
-      "autoReturned": {
+      "wobbleRings2": {
         "type": "integer"
       },
-      "driverControlledPlaced": {
-        "type": "integer"
-      },
-      "driverControlledDelivered": {
-        "type": "integer"
-      },
-      "parkingPoints": {
-        "type": "integer"
-      },
-      "foundationRepositioned": {
+      "autoPowerShotCenter": {
         "type": "boolean"
       },
-      "capstonePoints": {
+      "autoTowerLow": {
         "type": "integer"
       },
-      "foundationMoved": {
-        "type": "boolean"
-      },
-      "repositionedPoints": {
+      "driverControlledTowerPoints": {
         "type": "integer"
       },
-      "autoStones": {
-        "properties": {},
-        "type": "object",
+      "driverControlledTowerHigh": {
+        "type": "integer"
+      },
+      "endgamePowerShotRight": {
+        "type": "boolean",
         "position": 0,
-        "description": "Array of the first six stones delivered in autonomous, in order. Each stone is one of: SKYSTONE, STONE, NONE."
+        "description": "true if the rightmost (from BEHIND field) power shot target is knocked back. "
       },
-      "autoPlacedPoints": {
+      "autoTowerMid": {
         "type": "integer"
+      },
+      "autoTowerPoints": {
+        "type": "integer"
+      },
+      "autoPowerShotPoints": {
+        "type": "integer"
+      },
+      "wobbleRingPoints": {
+        "type": "integer"
+      },
+      "wobbleDelivered1": {
+        "type": "boolean"
+      },
+      "wobbleDelivered2": {
+        "type": "boolean"
+      },
+      "endgamePowerShotCenter": {
+        "type": "boolean"
+      },
+      "autoPowerShotRight": {
+        "type": "boolean",
+        "position": 0,
+        "description": "true if the rightmost (from BEHIND field) power shot target is knocked back. "
+      },
+      "autoTowerHigh": {
+        "type": "integer"
+      },
+      "endgamePowerShotLeft": {
+        "type": "boolean",
+        "position": 0,
+        "description": "true if the leftmost (from BEHIND field) power shot target is knocked back. "
       },
       "navigationPoints": {
         "type": "integer"
       },
-      "autoPlaced": {
+      "driverControlledTowerLow": {
         "type": "integer"
       },
-      "robot1": {
-        "properties": {
-          "capstoneLevel": {
-            "type": "integer",
-            "position": 0,
-            "description": "The level of this Robot's capstone. -1 is not-placed."
-          },
-          "parked": {
-            "type": "boolean"
-          },
-          "navigated": {
-            "type": "boolean"
-          }
-        },
-        "type": "object"
-      },
-      "autoTransportPoints": {
+      "wobbleRings1": {
         "type": "integer"
       },
-      "autoDelivered": {
+      "endgameWobblePoints": {
         "type": "integer"
       },
-      "robot2": {
-        "properties": {
-          "capstoneLevel": {
-            "type": "integer",
-            "position": 0,
-            "description": "The level of this Robot's capstone. -1 is not-placed."
-          },
-          "parked": {
-            "type": "boolean"
-          },
-          "navigated": {
-            "type": "boolean"
-          }
-        },
-        "type": "object"
+      "totalPoints": {
+        "type": "integer"
+      },
+      "navigated2": {
+        "type": "boolean"
+      },
+      "autoWobblePoints": {
+        "type": "integer"
       },
       "majorPenalties": {
         "type": "integer",
         "position": 0,
         "description": ""
       },
-      "driverControlledReturned": {
-        "type": "integer"
+      "navigated1": {
+        "type": "boolean"
       }
     },
     "type": "object"
@@ -1152,7 +1293,9 @@ This request will return once the scorekeeper has activated the specified key, o
         "type": "boolean"
       },
       "time": {
-        "type": "integer"
+        "type": "integer",
+        "position": 0,
+        "description": "If the matchState is COMMITTED then this is the time of the most recent commit. Otherwise, this is the time that the match schedule was created."
       },
       "matchNumber": {
         "type": "integer"
@@ -1183,6 +1326,236 @@ This request will return once the scorekeeper has activated the specified key, o
     "type": "integer"
   },
   "key": {
+    "type": "string"
+  }
+}
+```
+### ApiV2FullEvent
+### 
+
+```
+{
+  "combinedRankingsList": {
+    "properties": {
+      "rankingList": {
+        "items": {
+          "genericRef": {
+            "type": "DEFINITION",
+            "ref": "#/definitions/ApiV1Ranking",
+            "simpleRef": "ApiV1Ranking"
+          },
+          "type": "ref"
+        },
+        "type": "array"
+      }
+    },
+    "type": "object"
+  },
+  "elimsMatchList": {
+    "properties": {
+      "matchList": {
+        "items": {
+          "genericRef": {
+            "type": "DEFINITION",
+            "ref": "#/definitions/ApiV1ElimsMatch",
+            "simpleRef": "ApiV1ElimsMatch"
+          },
+          "type": "ref"
+        },
+        "type": "array"
+      }
+    },
+    "type": "object"
+  },
+  "matchList": {
+    "properties": {
+      "matches": {
+        "items": {
+          "genericRef": {
+            "type": "DEFINITION",
+            "ref": "#/definitions/ApiV1MatchDetailed",
+            "simpleRef": "ApiV1MatchDetailed"
+          },
+          "type": "ref"
+        },
+        "type": "array"
+      }
+    },
+    "type": "object"
+  },
+  "teamStatusInfo": {
+    "properties": {
+      "activeStatusTypes": {
+        "items": {
+          "genericRef": {
+            "type": "DEFINITION",
+            "ref": "#/definitions/ApiV1StatusType",
+            "simpleRef": "ApiV1StatusType"
+          },
+          "type": "ref"
+        },
+        "type": "array"
+      },
+      "teamStatusList": {
+        "items": {
+          "genericRef": {
+            "type": "DEFINITION",
+            "ref": "#/definitions/ApiV1TeamStatus",
+            "simpleRef": "ApiV1TeamStatus"
+          },
+          "type": "ref"
+        },
+        "type": "array"
+      }
+    },
+    "type": "object"
+  },
+  "elimsMatchDetailedList": {
+    "properties": {
+      "matches": {
+        "items": {
+          "genericRef": {
+            "type": "DEFINITION",
+            "ref": "#/definitions/ApiV1MatchDetailed",
+            "simpleRef": "ApiV1MatchDetailed"
+          },
+          "type": "ref"
+        },
+        "type": "array"
+      }
+    },
+    "type": "object"
+  },
+  "rankingsList": {
+    "properties": {
+      "rankingList": {
+        "items": {
+          "genericRef": {
+            "type": "DEFINITION",
+            "ref": "#/definitions/ApiV1Ranking",
+            "simpleRef": "ApiV1Ranking"
+          },
+          "type": "ref"
+        },
+        "type": "array"
+      }
+    },
+    "type": "object"
+  },
+  "event": {
+    "properties": {
+      "eventCode": {
+        "type": "string"
+      },
+      "division": {
+        "type": "integer"
+      },
+      "finals": {
+        "type": "boolean"
+      },
+      "name": {
+        "type": "string"
+      },
+      "start": {
+        "type": "integer"
+      },
+      "end": {
+        "type": "integer"
+      },
+      "type": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "teamList": {
+    "properties": {
+      "teams": {
+        "items": {
+          "genericRef": {
+            "type": "DEFINITION",
+            "ref": "#/definitions/ApiV1Team",
+            "simpleRef": "ApiV1Team"
+          },
+          "type": "ref"
+        },
+        "type": "array"
+      }
+    },
+    "type": "object"
+  },
+  "version": {
+    "properties": {
+      "version": {
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "allianceList": {
+    "properties": {
+      "alliances": {
+        "items": {
+          "genericRef": {
+            "type": "DEFINITION",
+            "ref": "#/definitions/ApiV1ElimsAlliance",
+            "simpleRef": "ApiV1ElimsAlliance"
+          },
+          "type": "ref"
+        },
+        "type": "array"
+      }
+    },
+    "type": "object"
+  },
+  "awardList": {
+    "properties": {
+      "awards": {
+        "items": {
+          "genericRef": {
+            "type": "DEFINITION",
+            "ref": "#/definitions/ApiV2Award",
+            "simpleRef": "ApiV2Award"
+          },
+          "type": "ref"
+        },
+        "type": "array"
+      }
+    },
+    "type": "object"
+  }
+}
+```
+### ApiV1Event
+### 
+
+```
+{
+  "eventCode": {
+    "type": "string"
+  },
+  "division": {
+    "type": "integer"
+  },
+  "finals": {
+    "type": "boolean"
+  },
+  "name": {
+    "type": "string"
+  },
+  "start": {
+    "type": "integer"
+  },
+  "end": {
+    "type": "integer"
+  },
+  "type": {
+    "type": "string"
+  },
+  "status": {
     "type": "string"
   }
 }
@@ -1313,6 +1686,7 @@ This request will return once the scorekeeper has activated the specified key, o
   },
   "updateType": {
     "_enum": [
+      "MATCH_LOAD",
       "MATCH_START",
       "MATCH_ABORT",
       "MATCH_COMMIT",
@@ -1435,7 +1809,9 @@ This request will return once the scorekeeper has activated the specified key, o
     "type": "boolean"
   },
   "time": {
-    "type": "integer"
+    "type": "integer",
+    "position": 0,
+    "description": "If the matchState is COMMITTED then this is the time of the most recent commit. Otherwise, this is the time that the match schedule was created."
   },
   "matchNumber": {
     "type": "integer"
