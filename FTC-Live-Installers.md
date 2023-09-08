@@ -1,5 +1,5 @@
 Starting with the 2022-2023 season, the scoring system is primarily available to download as an installer. The installers can be found at
-https://ftc-scoring.firstinspires.org/local/<season> (and https://ftc-scoring.firstinspires.org/local/<season>-offseason after the season's world championship when offseason events can be hosted).
+`https://ftc-scoring.firstinspires.org/local/<season>` (and `https://ftc-scoring.firstinspires.org/local/<season>-offseason` after the season's world championship when offseason events can be hosted).
 
 Current Links
 | Game | Link |
