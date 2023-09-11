@@ -6,7 +6,7 @@ Current Links
 | --- | --- |
 | POWERPLAY (2022-2023) | https://ftc-scoring.firstinspires.org/local/2023 |
 | POWERPLAY (2022-2023) - Offseason | https://ftc-scoring.firstinspires.org/local/2023-offseason |
-| CENTERSTAGE (2023-2024) | [COMING SOON](https://ftc-scoring.firstinspires.org/local/2024 |
+| CENTERSTAGE (2023-2024) | https://ftc-scoring.firstinspires.org/local/2024 |
 
 The scoring system will autoupdate to the latest available version for the season on launch if connected to the internet.
 
